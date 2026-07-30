@@ -241,6 +241,27 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
           ),
           pw.SizedBox(height: 15),
 
+          // Referral Details Section (if referral amount exists)
+          if (payment['referral_amount'] != null && payment['referral_amount'] > 0)
+            pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text(
+                  'REFERRAL DETAILS',
+                  style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+                ),
+                pw.SizedBox(height: 10),
+                if (payment['referrer_name'] != null)
+                  _buildInfoRow('Referred By:', payment['referrer_name']),
+                if (payment['referrer_id'] != null)
+                  _buildInfoRow('Referrer ID:', payment['referrer_id']),
+                _buildInfoRow('Referral Amount:', '₹${payment['referral_amount']}'),
+                if (payment['referral_status'] != null)
+                  _buildInfoRow('Referral Status:', _capsLetter(payment['referral_status'])),
+                pw.SizedBox(height: 15),
+              ],
+            ),
+
           // Bank Details Section
           pw.Text(
             'BANK DETAILS',
@@ -254,6 +275,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
           _buildInfoRow(
             'Account Status:',
             scholarProvider.gstStatus == 'gst' ? 'Account 1' : 'Account 2',
+            // scholarProvider.account_type == 'gst' ? 'Account 1' : 'Account 2',
           ),
           pw.SizedBox(height: 20),
 
@@ -374,6 +396,71 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
     return pageNumbers;
   }
 
+  // Helper function to safely convert any value to double
+  double _safeToDouble(dynamic value) {
+    if (value == null) return 0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) {
+      return double.tryParse(value) ?? 0;
+    }
+    return 0;
+  }
+
+  // Calculate total referral amount from overall_referral_amount field
+  double _getTotalReferralAmount(List<Map<String, dynamic>> payments) {
+    if (payments.isEmpty) return 0;
+    // Check if first payment has overall_referral_amount
+    final firstPayment = payments.first;
+    if (firstPayment['overall_referral_amount'] != null) {
+      return _safeToDouble(firstPayment['overall_referral_amount']);
+    }
+    // Fallback: sum all referral amounts
+    double total = 0;
+    for (var payment in payments) {
+      if (payment['referral_amt'] != null) {
+        total += _safeToDouble(payment['referral_amt']);
+      }
+    }
+    return total;
+  }
+
+// Calculate total referrals by counting unique referral persons from referral_data
+int _getTotalReferrals(List<Map<String, dynamic>> payments) {
+  Set<String> uniqueReferralPersons = {};
+  
+  for (var payment in payments) {
+    // Check if payment has referral_data
+    if (payment['referral_data'] != null && payment['referral_data'] is List) {
+      final referralData = payment['referral_data'] as List;
+      for (var referral in referralData) {
+        // Get the referred person name or ID to count unique referrals
+        final person = referral['referred_person'] ?? 
+                       referral['scholar_name'] ?? 
+                       referral['id']?.toString();
+        if (person != null) {
+          uniqueReferralPersons.add(person.toString());
+        }
+      }
+    }
+  }
+  
+  return uniqueReferralPersons.length;
+}
+
+  // Get referral amount for a specific payment
+  double _getPaymentReferralAmount(Map<String, dynamic> payment) {
+    // Check for referral_amt field
+    if (payment['referral_amt'] != null) {
+      return _safeToDouble(payment['referral_amt']);
+    }
+    // Check for referral_amount field
+    if (payment['referral_amount'] != null) {
+      return _safeToDouble(payment['referral_amount']);
+    }
+    return 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
@@ -452,10 +539,14 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
               .toList();
 
           // Calculate totals
-          final totalAmount = firstPayment?['total_amount'] ?? 0;
-          final totalPaid = firstPayment?['tot_paid'] ?? 0;
-          final balanceAmount = firstPayment?['bal_amt'] ?? 0;
+          final totalAmount = _safeToDouble(firstPayment?['total_amount']);
+          final totalPaid = _safeToDouble(firstPayment?['tot_paid']);
+          final balanceAmount = _safeToDouble(firstPayment?['bal_amt']);
           final totalTransactions = approvedPayments.length;
+          
+          // Calculate referral totals
+          final totalReferralAmount = _getTotalReferralAmount(payments);
+          final totalReferrals = _getTotalReferrals(payments);
 
           // Pagination
           final indexOfLastRow = _currentPage * _rowsPerPage;
@@ -475,7 +566,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Stats Cards Row
+                  // Stats Cards Row - Payment Stats
                   Row(
                     children: [
                       Expanded(
@@ -524,103 +615,156 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-
-                  // Top Controls (Rows per page and Print All)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 12,
-                      horizontal: 16,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.card(context),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
+                  
+                  // Referral Stats Cards (show if any referral exists)
+                  if (totalReferralAmount > 0 || totalReferrals > 0) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Colors.amber.withOpacity(0.1),
+                            Colors.orange.withOpacity(0.05),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: Colors.amber.withOpacity(0.3),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'Rows per page:',
-                              style: TextStyle(
-                                color: AppColors.textSecondary(context),
-                                fontSize: 13,
-                              ),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.emoji_events,
+                                  color: Colors.amber.shade700,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Referral Details',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.title(context),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: AppColors.border(context),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildStatCard(
+                                    context,
+                                    title: 'Referral Amount',
+                                    amount: totalReferralAmount,
+                                    icon: Icons.card_giftcard,
+                                    color: Colors.amber,
+                                    isSmall: true,
+                                  ),
                                 ),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: DropdownButton<int>(
-                                value: _rowsPerPage,
-                                underline: const SizedBox(),
-                                dropdownColor: AppColors.card(context),
-                                style: TextStyle(
-                                  color: AppColors.title(context),
-                                  fontSize: 13,
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _buildStatCard(
+                                    context,
+                                    title: 'Total Referrals',
+                                    amount: totalReferrals,
+                                    icon: Icons.people,
+                                    color: Colors.teal,
+                                    isCurrency: false,
+                                    isSmall: true,
+                                  ),
                                 ),
-                                items: [5, 10, 25, 50, 100].map((value) {
-                                  return DropdownMenuItem<int>(
-                                    value: value,
-                                    child: Text(value.toString()),
-                                  );
-                                }).toList(),
-                                onChanged: (value) {
-                                  setState(() {
-                                    _rowsPerPage = value!;
-                                    _currentPage = 1;
-                                  });
-                                },
-                              ),
+                              ],
                             ),
                           ],
                         ),
-                        // ElevatedButton.icon(
-                        //   onPressed: approvedPayments.isEmpty
-                        //       ? null
-                        //       : () => _downloadReceiptAsPDF(approvedPayments.first),
-                        //   icon: const Icon(Icons.print, size: 18),
-                        //   label: const Text('Print All'),
-                        //   style: ElevatedButton.styleFrom(
-                        //     backgroundColor: AppColors.gradientStart,
-                        //     foregroundColor: Colors.white,
-                        //     padding: const EdgeInsets.symmetric(
-                        //       horizontal: 16,
-                        //       vertical: 10,
-                        //     ),
-                        //     shape: RoundedRectangleBorder(
-                        //       borderRadius: BorderRadius.circular(8),
-                        //     ),
-                        //   ),
-                        // ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Pagination Info
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    child: Text(
-                      'Showing ${indexOfFirstRow + 1} to ${indexOfLastRow < payments.length ? indexOfLastRow : payments.length} of ${payments.length} entries',
-                      style: TextStyle(
-                        color: AppColors.textSecondary(context),
-                        fontSize: 13,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
+                  ],
+                  
+                  const SizedBox(height: 10),
+// Top Controls (Rows per page and Print All) with Pagination Info
+Container(
+  padding: const EdgeInsets.symmetric(
+    vertical: 8,
+    horizontal: 12,
+  ),
+  decoration: BoxDecoration(
+    color: AppColors.card(context),
+    borderRadius: BorderRadius.circular(8),
+  ),
+  child: Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      // Pagination Info - Left side
+      Text(
+        'Showing ${indexOfFirstRow + 1} to ${indexOfLastRow < payments.length ? indexOfLastRow : payments.length} of ${payments.length} entries',
+        style: TextStyle(
+          color: AppColors.textSecondary(context),
+          fontSize: 12,
+        ),
+      ),
+      // Rows per page - Right side
+      Row(
+        children: [
+          Text(
+            'Rows per page:',
+            style: TextStyle(
+              color: AppColors.textSecondary(context),
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(width: 6),
+       Container(
+  padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 0), // Reduced padding
+  decoration: BoxDecoration(
+    border: Border.all(
+      color: AppColors.border(context),
+    ),
+    borderRadius: BorderRadius.circular(4),
+  ),
+  child: DropdownButton<int>(
+    value: _rowsPerPage,
+    underline: const SizedBox(),
+    dropdownColor: AppColors.card(context),
+    style: TextStyle(
+      color: AppColors.title(context),
+      fontSize: 11, // Smaller font
+    ),
+    isDense: true, // Makes dropdown more compact
+    items: [5, 10, 25, 50, 100].map((value) {
+      return DropdownMenuItem<int>(
+        value: value,
+        child: Text(
+          value.toString(),
+          style: TextStyle(fontSize: 11),
+        ),
+      );
+    }).toList(),
+    onChanged: (value) {
+      setState(() {
+        _rowsPerPage = value!;
+        _currentPage = 1;
+      });
+    },
+  ),
+),
+        ],
+      ),
+    ],
+  ),
+),
+                  const SizedBox(height: 10),
 
                   // Payments Table
                   Container(
@@ -648,12 +792,15 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                           DataColumn(label: Text('Date')),
                           DataColumn(label: Text('Payment Purpose')),
                           DataColumn(label: Text('Paid Amount')),
-                          DataColumn(label: Text('Bank')),
+                          // DataColumn(label: Text('Bank')),
                           DataColumn(label: Text('Status')),
                           DataColumn(label: Text('View')),
-                          // DataColumn(label: Text('Download')),
+                          // DataColumn(label: Text('Receipt')),
                         ],
                         rows: currentRows.map((payment) {
+                          final referralAmount = _getPaymentReferralAmount(payment);
+                          final hasReferral = referralAmount > 0;
+                          
                           return DataRow(
                             cells: [
                               DataCell(
@@ -685,26 +832,62 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                                 ),
                               ),
                               DataCell(
-                                Text(
-                                  '₹${payment['pay_received']}',
-                                  style: TextStyle(
-                                    color: Colors.green.shade700,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13,
-                                  ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '₹${_safeToDouble(payment['pay_received']).toStringAsFixed(2)}',
+                                      style: TextStyle(
+                                        color: Colors.green.shade700,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    if (hasReferral)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.amber.shade100,
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              Icons.emoji_events,
+                                              size: 10,
+                                              color: Colors.amber.shade800,
+                                            ),
+                                            const SizedBox(width: 2),
+                                            Text(
+                                              '₹${referralAmount.toStringAsFixed(2)}',
+                                              style: TextStyle(
+                                                color: Colors.amber.shade800,
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
-                              DataCell(
-                                Text(
-                                  payment['bank']['bank_nm'],
-                                  style: TextStyle(
-                                    color: isDarkMode
-                                        ? Colors.white70
-                                        : Colors.black87,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
+                              // DataCell(
+                              //   Text(
+                              //     payment['bank']['bank_nm'],
+                              //     style: TextStyle(
+                              //       color: isDarkMode
+                              //           ? Colors.white70
+                              //           : Colors.black87,
+                              //       fontSize: 13,
+                              //     ),
+                              //   ),
+                              // ),
                               DataCell(
                                 Container(
                                   padding: const EdgeInsets.symmetric(
@@ -731,6 +914,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                               ),
                               DataCell(
                                 IconButton(
+                                  iconSize: 18,
                                   icon: const Icon(Icons.remove_red_eye),
                                   color: AppColors.primary,
                                   onPressed: () {
@@ -745,7 +929,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                                   },
                                 ),
                               ),
-                              // DataCell(
+                               // DataCell(
                               //   IconButton(
                               //     icon: const Icon(Icons.download),
                               //     color: AppColors.primary,
@@ -844,13 +1028,6 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                               ),
                             ],
                           ),
-                          // Text(
-                          //   'Page $_currentPage of $totalPages',
-                          //   style: TextStyle(
-                          //     color: AppColors.textSecondary(context),
-                          //     fontSize: 13,
-                          //   ),
-                          // ),
                         ],
                       ),
                     ),
@@ -870,11 +1047,24 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
     required IconData icon,
     required Color color,
     bool isCurrency = true,
+    bool isSmall = false,
   }) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    
+    // Format the amount properly
+    String displayAmount;
+    if (isCurrency) {
+      if (amount is double || amount is int) {
+        displayAmount = '₹${amount.toString()}';
+      } else {
+        displayAmount = '₹${amount.toString()}';
+      }
+    } else {
+      displayAmount = amount.toString();
+    }
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(isSmall ? 12 : 16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -890,12 +1080,12 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: EdgeInsets.all(isSmall ? 8 : 10),
             decoration: BoxDecoration(
               color: color.withOpacity(0.2),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: color, size: 24),
+            child: Icon(icon, color: color, size: isSmall ? 20 : 24),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -905,15 +1095,15 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: isSmall ? 11 : 12,
                     color: AppColors.textSecondary(context),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  isCurrency ? '₹${amount.toString()}' : amount.toString(),
+                  displayAmount,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: isSmall ? 14 : 16,
                     fontWeight: FontWeight.bold,
                     color: AppColors.title(context),
                   ),

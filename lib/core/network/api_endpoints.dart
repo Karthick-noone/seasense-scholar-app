@@ -1,6 +1,7 @@
+import '../config/app_config.dart';
+
 class ApiEndpoints {
-  static const String baseUrl =
-      'http://scholarapi.seasense.in/api'; // Change this to your actual API URL
+  static String get baseUrl => AppConfig.apiBaseUrl;
 
   // Auth endpoints
   static const String login =

@@ -1,8 +1,8 @@
+import '../config/app_config.dart';
+
 class ApiConstants {
-  // Change this to your actual backend API URL
-  // static const String baseUrl = 'http://localhost:3000/api'; // For local development
-  static const String baseUrl = 'http://scholarapi.seasense.in/api'; // For production
-  static const String apiUrl = 'http://scholarapi.seasense.in/'; // For production
+  static String get baseUrl => AppConfig.apiBaseUrl;
+  static String get apiUrl => AppConfig.apiRootUrl;
   
   static const String apiVersion = 'v1';
   

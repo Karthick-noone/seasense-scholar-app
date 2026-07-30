@@ -2,6 +2,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../core/config/app_config.dart';
 import '../features/scholar/data/repositories/scholar_repository.dart';
 
 class ScholarProvider extends ChangeNotifier {
@@ -52,13 +53,11 @@ class ScholarProvider extends ChangeNotifier {
   String get scholarProfileImage {
     final profilePath = scholar?['scholar_profile'];
     if (profilePath != null && profilePath.toString().isNotEmpty) {
-      // Construct full image URL
-      final fullUrl = 'http://scholarapi.seasense.in/$profilePath';
+      final fullUrl = '${AppConfig.apiRootUrl}/$profilePath';
       return fullUrl;
     }
     return '';
   }
-
 
   String get techExpert {
     final techExpertData = scholar?['tech_expert'];
@@ -76,11 +75,30 @@ class ScholarProvider extends ChangeNotifier {
     return 'Not Assigned';
   }
 
+  // FIXED: Domain Name - Now handles simple string value (not an array)
   String get domainName {
-    final domain = scholar?['domain'];
-    if (domain is Map<String, dynamic>) {
-      return domain['domain'] ?? 'Not Assigned';
+    // Try to get domain directly from scholar as a string
+    final domain = scholar?['domain_nm'] ?? scholar?['domain'];
+    
+    // If it's a string, return it directly
+    if (domain is String && domain.isNotEmpty) {
+      return domain;
     }
+    
+    // If it's a Map/object, try to extract the value
+    if (domain is Map<String, dynamic>) {
+      return domain['domain_nm']?.toString() ?? 
+             domain['domain']?.toString() ?? 
+             'Not Assigned';
+    }
+    
+    // Fallback to domainDetails if available
+    if (domainDetails != null) {
+      return domainDetails!['domain_nm']?.toString() ?? 
+             domainDetails!['domain']?.toString() ?? 
+             'Not Assigned';
+    }
+    
     return 'Not Assigned';
   }
 
@@ -99,14 +117,6 @@ class ScholarProvider extends ChangeNotifier {
     }
     return 'Not Assigned';
   }
-
-  // String get bdaContact {
-  //   final bdaData = bdaDetails;
-  //   if (bdaData != null) {
-  //     return bdaData['bda_contact'] ?? '';
-  //   }
-  //   return '';
-  // }
 
   String get completion {
     final workStatusData = workStatusDetails;
@@ -138,80 +148,74 @@ class ScholarProvider extends ChangeNotifier {
   String get workDeadline => scholar?['work_dl_on'] ?? '';
   String get gstStatus => scholar?['gst_status'] ?? '';
 
-// Company details getters with multiple fallback options
-String get companyName {
-  // Try from company object first
-  if (company != null && company!['company_name'] != null) {
-    return company!['company_name'].toString();
-  }
-  // Try from scholar nested company
-  if (scholar != null && scholar!['company'] != null) {
-    final companyData = scholar!['company'];
-    if (companyData is Map<String, dynamic>) {
-      return companyData['company_name']?.toString() ?? '';
+  // Company details getters with multiple fallback options
+  String get companyName {
+    if (company != null && company!['company_name'] != null) {
+      return company!['company_name'].toString();
     }
-  }
-  return '';
-}
-
-String get companyContact {
-  if (company != null && company!['com_contact'] != null) {
-    return company!['com_contact'].toString();
-  }
-  if (scholar != null && scholar!['company'] != null) {
-    final companyData = scholar!['company'];
-    if (companyData is Map<String, dynamic>) {
-      return companyData['com_contact']?.toString() ?? '';
+    if (scholar != null && scholar!['company'] != null) {
+      final companyData = scholar!['company'];
+      if (companyData is Map<String, dynamic>) {
+        return companyData['company_name']?.toString() ?? '';
+      }
     }
+    return '';
   }
-  return '';
-}
 
-String get companyEmail {
-  if (company != null && company!['email_id'] != null) {
-    return company!['email_id'].toString();
-  }
-  if (scholar != null && scholar!['company'] != null) {
-    final companyData = scholar!['company'];
-    if (companyData is Map<String, dynamic>) {
-      return companyData['email_id']?.toString() ?? '';
+  String get companyContact {
+    if (company != null && company!['com_contact'] != null) {
+      return company!['com_contact'].toString();
     }
-  }
-  return '';
-}
-
-String get companyAddress {
-  if (company != null && company!['address'] != null) {
-    return company!['address'].toString();
-  }
-  if (scholar != null && scholar!['company'] != null) {
-    final companyData = scholar!['company'];
-    if (companyData is Map<String, dynamic>) {
-      return companyData['address']?.toString() ?? '';
+    if (scholar != null && scholar!['company'] != null) {
+      final companyData = scholar!['company'];
+      if (companyData is Map<String, dynamic>) {
+        return companyData['com_contact']?.toString() ?? '';
+      }
     }
+    return '';
   }
-  return '';
-}
 
+  String get companyEmail {
+    if (company != null && company!['email_id'] != null) {
+      return company!['email_id'].toString();
+    }
+    if (scholar != null && scholar!['company'] != null) {
+      final companyData = scholar!['company'];
+      if (companyData is Map<String, dynamic>) {
+        return companyData['email_id']?.toString() ?? '';
+      }
+    }
+    return '';
+  }
 
-  // FIXED: Company Logo getter - uncommented and working
+  String get companyAddress {
+    if (company != null && company!['address'] != null) {
+      return company!['address'].toString();
+    }
+    if (scholar != null && scholar!['company'] != null) {
+      final companyData = scholar!['company'];
+      if (companyData is Map<String, dynamic>) {
+        return companyData['address']?.toString() ?? '';
+      }
+    }
+    return '';
+  }
+
   String get companyLogo {
-    // Try from company object first
     if (company != null && company!['com_logo'] != null) {
       final logoPath = company!['com_logo'].toString();
       if (logoPath.isNotEmpty) {
-        final fullUrl = 'http://scholarapi.seasense.in/$logoPath';
+        final fullUrl = '${AppConfig.apiRootUrl}/$logoPath';
         print("🏢 Company Logo URL: $fullUrl");
         return fullUrl;
       }
     }
-    // Try from scholar nested company
     if (scholar != null && scholar!['company'] != null) {
       final companyData = scholar!['company'];
       if (companyData is Map<String, dynamic>) {
         final logoPath = companyData['com_logo']?.toString() ?? '';
         if (logoPath.isNotEmpty) {
-          final fullUrl = 'http://scholarapi.seasense.in/$logoPath';
+          final fullUrl = '${AppConfig.apiRootUrl}/$logoPath';
           print("🏢 Company Logo URL from scholar: $fullUrl");
           return fullUrl;
         }
@@ -253,44 +257,43 @@ String get companyAddress {
     return 'Unknown';
   }
 
-  // Company details getters (now from nested 'company' object)
-  // String get companyName => company?['company_name'] ?? '';
-  // String get companyContact => company?['com_contact'] ?? '';
-  // String get companyEmail => company?['email_id'] ?? '';
-  // String get companyAddress => company?['address'] ?? '';
   String get companyLocation => company?['location'] ?? '';
   String get companyGST => company?['gst'] ?? '';
-  // String get companyLogo => company?['com_logo'] ?? '';
 
-// Add these getters to your ScholarProvider class
-List<String> get secondaryEmails {
-  final secondaryEmailsData = scholar?['secondary_emails'];
-  if (secondaryEmailsData is List) {
-    return secondaryEmailsData.map((e) => e.toString()).toList();
+  List<String> get secondaryEmails {
+    final secondaryEmailsData = scholar?['secondary_emails'];
+    if (secondaryEmailsData is List) {
+      return secondaryEmailsData.map((e) => e.toString()).toList();
+    }
+    return [];
   }
-  return [];
-}
 
-bool get hasSecondaryEmails => secondaryEmails.isNotEmpty;
+  bool get hasSecondaryEmails => secondaryEmails.isNotEmpty;
+
+  List<String> get secondaryContacts {
+    final secondaryContactsData = scholar?['secondary_contacts'];
+    if (secondaryContactsData is List) {
+      return secondaryContactsData.map((e) => e.toString()).toList();
+    }
+    return [];
+  }
+
+  bool get hasSecondaryContacts => secondaryContacts.isNotEmpty;
 
   Future<void> fetchScholar() async {
     isLoading = true;
     notifyListeners();
 
     try {
-      // Get reg_id from storage (this should be saved during login)
       String? regId = await storage.read(key: 'reg_id');
 
       if (regId == null || regId.isEmpty) {
-        // Try to get user_id as fallback
         final userId = await storage.read(key: 'user_id');
         if (userId != null && userId.isNotEmpty) {
           regId = userId;
           print("Using user_id as reg_id: $regId");
         } else {
-          throw Exception(
-            "No reg_id or user_id found in storage. Please login again.",
-          );
+          throw Exception("No reg_id or user_id found in storage. Please login again.");
         }
       }
 
@@ -298,74 +301,63 @@ bool get hasSecondaryEmails => secondaryEmails.isNotEmpty;
 
       final response = await repository.getScholarDetails(regId);
 
-      if (response != null) {
-        print("📊 Response keys: ${response.keys}");
+      print("📊 Response keys: ${response.keys}");
 
-        // The response has a 'data' key containing scholar info
-        if (response.containsKey('data') && response['data'] != null) {
-          final dataObject = response['data'] as Map<String, dynamic>;
-          scholar = dataObject;
-          print(" Extracted scholar from 'data' key");
-          print("📊 Data object keys: ${dataObject.keys}");
+      if (response.containsKey('data') && response['data'] != null) {
+        final dataObject = response['data'] as Map<String, dynamic>;
+        scholar = dataObject;
+        print(" Extracted scholar from 'data' key");
+        print("📊 Data object keys: ${dataObject.keys}");
 
-          // Store the reg_id (id field) for future use
-          if (scholar?['id'] != null) {
-            await storage.write(
-              key: 'reg_id',
-              value: scholar!['id'].toString(),
-            );
-            print(" Stored reg_id: ${scholar!['id']}");
-          }
-
-          // Extract nested objects from the data object
-          if (dataObject.containsKey('company') && dataObject['company'] != null) {
-            company = dataObject['company'] as Map<String, dynamic>;
-            print(" Extracted company details: ${company?['company_name']}");
-          }
-
-          if (dataObject.containsKey('domain') && dataObject['domain'] != null) {
-            domainDetails = dataObject['domain'] as Map<String, dynamic>;
-            print(" Extracted domain: ${domainDetails?['domain']}");
-          }
-
-          if (dataObject.containsKey('bda') && dataObject['bda'] != null) {
-            bdaDetails = dataObject['bda'] as Map<String, dynamic>;
-            print(" Extracted BDA: ${bdaDetails?['bda_name']}");
-          }
-
-          if (dataObject.containsKey('work_status') && dataObject['work_status'] != null) {
-            workStatusDetails = dataObject['work_status'] as Map<String, dynamic>;
-            print(" Extracted work status: ${workStatusDetails?['work_sts']}");
-          }
-        } else if (response.containsKey('scholar')) {
-          // Fallback for older API structure
-          scholar = response['scholar'] as Map<String, dynamic>;
-          print(" Extracted scholar from 'scholar' key");
-        } else {
-          scholar = response;
-          print(" Using response directly as scholar data");
+        if (scholar?['id'] != null) {
+          await storage.write(key: 'reg_id', value: scholar!['id'].toString());
+          print(" Stored reg_id: ${scholar!['id']}");
         }
 
-        error = null;
-        print(" Scholar data loaded successfully:");
-        print("   - Name: ${scholar?['user_name']}");
-        print("   - ID: ${scholar?['id']}");
-        print("   - User ID: ${scholar?['user_id']}");
-        print("   - Email: ${scholar?['email']}");
-        print("   - Contact: ${scholar?['contact']}");
-        print("   - Domain: ${domainDetails?['domain']}");
-        print("   - Company: ${company?['company_name']}");
-        print("   - BDE: ${bdaDetails?['bda_name']}");
-        print("   - Work Status: ${workStatusDetails?['work_sts']}");
-
-        if (scholar?['tech_expert'] is Map) {
-          final techExpertMap = scholar!['tech_expert'] as Map;
-          print("   - Technical Expert: ${techExpertMap['staff_name']}");
+        if (dataObject.containsKey('company') && dataObject['company'] != null) {
+          company = dataObject['company'] as Map<String, dynamic>;
+          print(" Extracted company details: ${company?['company_name']}");
         }
+
+        if (dataObject.containsKey('domain') && dataObject['domain'] != null) {
+          domainDetails = dataObject['domain'] as Map<String, dynamic>;
+          print(" Extracted domain: ${domainDetails?['domain']}");
+        }
+
+        if (dataObject.containsKey('bda') && dataObject['bda'] != null) {
+          bdaDetails = dataObject['bda'] as Map<String, dynamic>;
+          print(" Extracted BDA: ${bdaDetails?['bda_name']}");
+        }
+
+        if (dataObject.containsKey('work_status') && dataObject['work_status'] != null) {
+          workStatusDetails = dataObject['work_status'] as Map<String, dynamic>;
+          print(" Extracted work status: ${workStatusDetails?['work_sts']}");
+        }
+      } else if (response.containsKey('scholar')) {
+        scholar = response['scholar'] as Map<String, dynamic>;
+        print(" Extracted scholar from 'scholar' key");
       } else {
-        throw Exception("No data received from server");
+        scholar = response;
+        print(" Using response directly as scholar data");
       }
-    } catch (e) {
+
+      error = null;
+      print(" Scholar data loaded successfully:");
+      print("   - Name: ${scholar?['user_name']}");
+      print("   - ID: ${scholar?['id']}");
+      print("   - User ID: ${scholar?['user_id']}");
+      print("   - Email: ${scholar?['email']}");
+      print("   - Contact: ${scholar?['contact']}");
+      print("   - Domain Name: ${scholar?['domain_nm'] ?? scholar?['domain']}");
+      print("   - Company: ${company?['company_name']}");
+      print("   - BDE: ${bdaDetails?['bda_name']}");
+      print("   - Work Status: ${workStatusDetails?['work_sts']}");
+
+      if (scholar?['tech_expert'] is Map) {
+        final techExpertMap = scholar!['tech_expert'] as Map;
+        print("   - Technical Expert: ${techExpertMap['staff_name']}");
+      }
+        } catch (e) {
       error = e.toString();
       print("❌ Error fetching scholar: $error");
     }
@@ -374,7 +366,6 @@ bool get hasSecondaryEmails => secondaryEmails.isNotEmpty;
     notifyListeners();
   }
 
-  // Upload profile image
   Future<bool> uploadProfileImage(File imageFile) async {
     isUploadingImage = true;
     notifyListeners();
@@ -389,10 +380,8 @@ bool get hasSecondaryEmails => secondaryEmails.isNotEmpty;
       
       final response = await repository.uploadProfileImage(scholarId, imageFile);
       
-      // Check if upload was successful
       if (response['status_code'] == 200 || response['status'] == 'success') {
         print("✅ Image uploaded successfully");
-        // Refresh scholar data to get updated profile image URL
         await fetchScholar();
         isUploadingImage = false;
         notifyListeners();
@@ -409,7 +398,6 @@ bool get hasSecondaryEmails => secondaryEmails.isNotEmpty;
     }
   }
 
-  // Delete profile image
   Future<bool> deleteProfileImage() async {
     isUploadingImage = true;
     notifyListeners();
@@ -424,10 +412,8 @@ bool get hasSecondaryEmails => secondaryEmails.isNotEmpty;
       
       final response = await repository.deleteProfileImage(scholarId);
       
-      // Check if deletion was successful
       if (response['status_code'] == 200 || response['status'] == 'success') {
         print("✅ Image deleted successfully");
-        // Refresh scholar data to update (image should be removed)
         await fetchScholar();
         isUploadingImage = false;
         notifyListeners();
@@ -454,10 +440,6 @@ bool get hasSecondaryEmails => secondaryEmails.isNotEmpty;
         throw Exception("No scholar ID found. Please login again.");
       }
 
-      // Call update profile API if implemented
-      // final response = await repository.updateProfile(regId, updatedData);
-      
-      // After successful update, refresh scholar data
       await fetchScholar();
 
       isLoading = false;

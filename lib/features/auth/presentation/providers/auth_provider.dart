@@ -15,6 +15,7 @@ class AuthProvider extends ChangeNotifier {
   String? _userId;
   String? _idForChangePassword;
   String? _scholarId;
+  bool _isInitialized = false;
   
   bool get isLoading => _isLoading;
   bool get isAuthenticated => _isAuthenticated;
@@ -24,9 +25,10 @@ class AuthProvider extends ChangeNotifier {
   String? get userId => _userId;
   String? get scholarId => _scholarId;
   String? get changePasswordId => _idForChangePassword;
+  bool get isInitialized => _isInitialized;
   
   AuthProvider() {
-    _checkAuthStatus();
+    _initializeAuth();
   }
   
 Future<bool> login(String userId, String password, {bool rememberMe = false}) async {
@@ -79,19 +81,23 @@ Future<bool> login(String userId, String password, {bool rememberMe = false}) as
   }
 }
   
-  // Check authentication status on app startup
-  Future<void> _checkAuthStatus() async {
-    final token = await _secureStorage.read(key: 'access_token');
-    
-    // If a valid token exists, restore the session
-    if (token != null && token.isNotEmpty) {
-      _isAuthenticated = true;
-      await _loadUserData();
-    } else {
+  Future<void> _initializeAuth() async {
+    try {
+      final token = await _secureStorage.read(key: 'access_token');
+
+      if (token != null && token.isNotEmpty) {
+        _isAuthenticated = true;
+        await _loadUserData();
+      } else {
+        _isAuthenticated = false;
+      }
+    } catch (e) {
+      debugPrint('Auth initialization failed: $e');
       _isAuthenticated = false;
+    } finally {
+      _isInitialized = true;
+      notifyListeners();
     }
-    
-    notifyListeners();
   }
 
   Future<void> logout() async {

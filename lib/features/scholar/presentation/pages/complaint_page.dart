@@ -118,12 +118,12 @@ class _ComplaintPageState extends State<ComplaintPage> {
       print("📝 From ScholarProvider - user_id: $userId");
 
       // Method 2: Fallback to direct storage if provider doesn't have data
-      if (regId == null || regId.isEmpty) {
+      if (regId.isEmpty) {
         regId = await _storage.read(key: 'reg_id');
         print("📝 From storage reg_id: $regId");
       }
 
-      if (userId == null || userId.isEmpty) {
+      if (userId.isEmpty) {
         userId = await _storage.read(key: 'user_id');
         print("📝 From storage user_id: $userId");
       }
@@ -287,7 +287,7 @@ class _ComplaintPageState extends State<ComplaintPage> {
                       Icon(Icons.add, color: Colors.white, size: 18),
                       SizedBox(width: 4),
                       Text(
-                        'New',
+                        'Add',
                         style: TextStyle(color: Colors.white, fontSize: 14),
                       ),
                     ],
@@ -446,6 +446,74 @@ class _ComplaintPageState extends State<ComplaintPage> {
                   ),
 
                   const SizedBox(height: 16),
+                  // Top Section: Rows per page and Showing entries info
+Container(
+  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+  decoration: BoxDecoration(
+    color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+    borderRadius: BorderRadius.circular(12),
+  ),
+  child: Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      // Rows per page - Left side
+      Row(
+        children: [
+          Text(
+            'Rows:',
+            style: TextStyle(
+              fontSize: 13,
+              color: isDarkMode ? Colors.white70 : Colors.black87,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: isDarkMode ? Colors.grey.shade700 : Colors.grey.shade300,
+              ),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: DropdownButton<int>(
+              value: provider.rowsPerPage,
+              style: TextStyle(
+                fontSize: 12,
+                color: isDarkMode ? Colors.white : Colors.black,
+              ),
+              dropdownColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+              underline: const SizedBox(),
+              isDense: true,
+              items: [5, 10, 25, 50].map((value) {
+                return DropdownMenuItem(
+                  value: value,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(value.toString()),
+                  ),
+                );
+              }).toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  provider.setRowsPerPage(value);
+                }
+              },
+            ),
+          ),
+        ],
+      ),
+      // Showing entries info - Right side
+      Text(
+        'Showing ${(provider.currentPage - 1) * provider.rowsPerPage + 1} to ${(provider.currentPage * provider.rowsPerPage).clamp(0, provider.totalCount)} of ${provider.totalCount} entries',
+        style: TextStyle(
+          fontSize: 12,
+          color: isDarkMode ? Colors.grey.shade400 : Colors.grey.shade600,
+        ),
+      ),
+    ],
+  ),
+),
+                  const SizedBox(height: 16),
 
                   // Complaints List
                   if (provider.isLoading)
@@ -530,85 +598,75 @@ class _ComplaintPageState extends State<ComplaintPage> {
 
                   const SizedBox(height: 16),
 
-                  // Pagination
-                  // if (provider.totalPages > 1)
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: isDarkMode
-                            ? const Color(0xFF1E1E1E)
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              // Rows per page
-                              Row(
-                                children: [
-                                  const Text('Rows:'),
-                                  const SizedBox(width: 8),
-                                  DropdownButton<int>(
-                                    value: provider.rowsPerPage,
-                                    items: [5, 10, 25, 50].map((value) {
-                                      return DropdownMenuItem(
-                                        value: value,
-                                        child: Text(value.toString()),
-                                      );
-                                    }).toList(),
-                                    onChanged: (value) {
-                                      if (value != null) {
-                                        provider.setRowsPerPage(value);
-                                      }
-                                    },
-                                  ),
-                                ],
-                              ),
-                              // Page info
-                              Text(
-                                '${provider.currentPage} / ${provider.totalPages}',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              // Navigation buttons
-                              Row(
-                                children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.chevron_left),
-                                    onPressed: provider.currentPage > 1
-                                        ? () => provider.goToPage(
-                                            provider.currentPage - 1,
-                                          )
-                                        : null,
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.chevron_right),
-                                    onPressed:
-                                        provider.currentPage <
-                                            provider.totalPages
-                                        ? () => provider.goToPage(
-                                            provider.currentPage + 1,
-                                          )
-                                        : null,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Showing ${(provider.currentPage - 1) * provider.rowsPerPage + 1} to ${(provider.currentPage * provider.rowsPerPage).clamp(0, provider.totalCount)} of ${provider.totalCount} entries',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                // Bottom Section: Pagination Footer
+if (provider.totalPages > 1)
+  Container(
+    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+    decoration: BoxDecoration(
+      color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        // Previous button
+        TextButton.icon(
+          onPressed: provider.currentPage > 1
+              ? () => provider.goToPage(provider.currentPage - 1)
+              : null,
+          icon: Icon(
+            Icons.chevron_left,
+            size: 20,
+            color: provider.currentPage > 1
+                ? (isDarkMode ? Colors.white : Colors.black87)
+                : (isDarkMode ? Colors.grey.shade600 : Colors.grey.shade400),
+          ),
+          label: Text(
+            'Previous',
+            style: TextStyle(
+              fontSize: 13,
+              color: provider.currentPage > 1
+                  ? (isDarkMode ? Colors.white : Colors.black87)
+                  : (isDarkMode ? Colors.grey.shade600 : Colors.grey.shade400),
+            ),
+          ),
+        ),
+        
+        // Page info - Center
+        Text(
+          'Page ${provider.currentPage} of ${provider.totalPages}',
+          style: TextStyle(
+            fontWeight: FontWeight.w500,
+            fontSize: 14,
+            color: isDarkMode ? Colors.white : Colors.black87,
+          ),
+        ),
+        
+        // Next button
+        TextButton.icon(
+          onPressed: provider.currentPage < provider.totalPages
+              ? () => provider.goToPage(provider.currentPage + 1)
+              : null,
+          icon: Icon(
+            Icons.chevron_right,
+            size: 20,
+            color: provider.currentPage < provider.totalPages
+                ? (isDarkMode ? Colors.white : Colors.black87)
+                : (isDarkMode ? Colors.grey.shade600 : Colors.grey.shade400),
+          ),
+          label: Text(
+            'Next',
+            style: TextStyle(
+              fontSize: 13,
+              color: provider.currentPage < provider.totalPages
+                  ? (isDarkMode ? Colors.white : Colors.black87)
+                  : (isDarkMode ? Colors.grey.shade600 : Colors.grey.shade400),
+            ),
+          ),
+        ),
+      ],
+    ),
+  ),
                 ],
               ),
             ),
@@ -646,308 +704,8 @@ class _ComplaintPageState extends State<ComplaintPage> {
               ),
             ),
 
-          // Register Complaint Modal
-          if (_showRegisterModal)
-            Dialog(
-              backgroundColor: AppColors.card(context),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              elevation: 0,
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'New Complaint',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.title(context),
-                          ),
-                        ),
-                        IconButton(
-                          icon: Icon(
-                            Icons.close,
-                            color: AppColors.textSecondary(context),
-                          ),
-                          onPressed: () =>
-                              setState(() => _showRegisterModal = false),
-                        ),
-                      ],
-                    ),
-                    Divider(color: AppColors.divider(context)),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Description',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textPrimary(context),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _complaintController,
-                      maxLines: 5,
-                      maxLength: 500,
-                      style: TextStyle(color: AppColors.textPrimary(context)),
-                      decoration: InputDecoration(
-                        hintText: 'Please provide detailed information...',
-                        hintStyle: TextStyle(
-                          color: AppColors.textSecondary(context),
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(
-                            color: _showMinLengthError || _showMaxLengthError
-                                ? Colors.red
-                                : AppColors.border(context),
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(
-                            color: _showMinLengthError || _showMaxLengthError
-                                ? Colors.red
-                                : AppColors.border(context),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(color: Colors.red),
-                        ),
-                        focusedErrorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(color: Colors.red),
-                        ),
-                        counterText: "",
-                        fillColor: isDarkMode
-                            ? Colors.grey.shade900
-                            : Colors.white,
-                        filled: true,
-                      ),
-                      autofocus: true,
-                      onChanged: (value) {
-                        setState(() {
-                          // Reset errors when user starts typing
-                          if (_showMinLengthError && value.length >= 20) {
-                            _showMinLengthError = false;
-                          }
-                          if (_showMaxLengthError && value.length <= 500) {
-                            _showMaxLengthError = false;
-                          }
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 4),
-                    // Custom character counter with color indicator
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        '${_complaintController.text.length}/500',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: _complaintController.text.length > 500
-                              ? Colors.red
-                              : (_complaintController.text.length < 20 &&
-                                        _complaintController.text.isNotEmpty
-                                    ? Colors.orange
-                                    : AppColors.textSecondary(context)),
-                        ),
-                      ),
-                    ),
-                    // Error message for min length (shown inside modal)
-                    if (_showMinLengthError)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.error_outline,
-                                size: 14,
-                                color: Colors.orange,
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  'Complaint must be at least 20 characters',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.orange,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    // Error message for max length (shown inside modal)
-                    if (_showMaxLengthError)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.error_outline,
-                                size: 14,
-                                color: Colors.red,
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  'Complaint must be at most 500 characters',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            color: AppColors.primary,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'All complaints are confidential',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textSecondary(context),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () =>
-                              setState(() => _showRegisterModal = false),
-                          child: Text(
-                            'Cancel',
-                            style: TextStyle(
-                              color: AppColors.textSecondary(context),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        ElevatedButton(
-                          onPressed: () async {
-                            final complaintText = _complaintController.text
-                                .trim();
-
-                            // Reset errors
-                            setState(() {
-                              _showMinLengthError = false;
-                              _showMaxLengthError = false;
-                            });
-
-                            // Validate before submitting
-                            if (complaintText.isEmpty) {
-                              setState(() {
-                                _showMinLengthError = true;
-                              });
-                              return;
-                            }
-
-                            if (complaintText.length < 20) {
-                              setState(() {
-                                _showMinLengthError = true;
-                              });
-                              return; // Don't close modal
-                            }
-
-                            if (complaintText.length > 500) {
-                              setState(() {
-                                _showMaxLengthError = true;
-                              });
-                              return; // Don't close modal
-                            }
-
-                            // If validation passes, proceed with submission
-                            final scholar = await _storage.read(key: 'scholar');
-                            final scholarData = scholar != null
-                                ? json.decode(scholar)
-                                : null;
-
-                            final provider = Provider.of<ComplaintProvider>(
-                              context,
-                              listen: false,
-                            );
-                            final success = await provider.addComplaint({
-                              'complaint': complaintText,
-                              'reg_id': scholarData?['id'],
-                              'user_id': scholarData?['user_id'],
-                              'complt_reg_dt': DateFormat(
-                                'yyyy-MM-dd',
-                              ).format(DateTime.now()),
-                            });
-
-                            if (success) {
-                              _showMessage(
-                                'Complaint submitted successfully!',
-                                isError: false,
-                              );
-                              setState(() {
-                                _showRegisterModal = false;
-                                _complaintController.clear();
-                                _showMinLengthError = false;
-                                _showMaxLengthError = false;
-                              });
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Failed to submit complaint'),
-                                ),
-                              );
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          child: const Text('Submit'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
+        
+            
         ],
       ),
     );
@@ -982,7 +740,7 @@ class _ComplaintPageState extends State<ComplaintPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'New Complaint',
+                        'Register Complaint',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -1011,7 +769,7 @@ class _ComplaintPageState extends State<ComplaintPage> {
                   TextField(
                     controller: _complaintController,
                     maxLines: 5,
-                    maxLength: 500,
+                    // maxLength: 500,
                     style: TextStyle(
                       color: AppColors.textPrimary(dialogContext),
                     ),
@@ -1059,9 +817,9 @@ class _ComplaintPageState extends State<ComplaintPage> {
                         if (_showMinLengthError && value.length >= 20) {
                           _showMinLengthError = false;
                         }
-                        if (_showMaxLengthError && value.length <= 500) {
-                          _showMaxLengthError = false;
-                        }
+                        // if (_showMaxLengthError && value.length <= 500) {
+                        //   _showMaxLengthError = false;
+                        // }
                       });
                     },
                   ),
@@ -1070,9 +828,9 @@ class _ComplaintPageState extends State<ComplaintPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       if (_complaintController.text.isNotEmpty &&
-                          _complaintController.text.length < 20)
+                          _complaintController.text.length < 10)
                         Text(
-                          '⚠️ Minimum 20 characters required',
+                          '⚠️ Minimum 10 characters required',
                           style: const TextStyle(
                             fontSize: 11,
                             color: Colors.orange,
@@ -1080,7 +838,7 @@ class _ComplaintPageState extends State<ComplaintPage> {
                         )
                       else if (_showMinLengthError)
                         Text(
-                          '❌ Complaint must be at least 20 characters',
+                          '❌ Complaint must be at least 10 characters',
                           style: const TextStyle(
                             fontSize: 11,
                             color: Colors.red,
@@ -1088,35 +846,35 @@ class _ComplaintPageState extends State<ComplaintPage> {
                         )
                       else
                         const SizedBox(width: 1),
-                      Text(
-                        '${_complaintController.text.length}/500',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: _complaintController.text.length > 500
-                              ? Colors.red
-                              : (_complaintController.text.length < 20 &&
-                                        _complaintController.text.isNotEmpty
-                                    ? Colors.orange
-                                    : AppColors.textSecondary(dialogContext)),
-                        ),
-                      ),
+                      // Text(
+                      //   '${_complaintController.text.length}',
+                      //   style: TextStyle(
+                      //     fontSize: 12,
+                      //     fontWeight: FontWeight.w500,
+                      //     color: _complaintController.text.length > 500
+                      //         ? Colors.red
+                      //         : (_complaintController.text.length < 10 &&
+                      //                   _complaintController.text.isNotEmpty
+                      //               ? Colors.orange
+                      //               : AppColors.textSecondary(dialogContext)),
+                      //   ),
+                      // ),
                     ],
                   ),
-                  if (_showMaxLengthError)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          '❌ Complaint must be at most 500 characters',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Colors.red,
-                          ),
-                        ),
-                      ),
-                    ),
+                  // if (_showMaxLengthError)
+                  //   Padding(
+                  //     padding: const EdgeInsets.only(top: 4),
+                  //     child: Align(
+                  //       alignment: Alignment.centerLeft,
+                  //       child: Text(
+                  //         '❌ Complaint must be at most 500 characters',
+                  //         style: const TextStyle(
+                  //           fontSize: 11,
+                  //           color: Colors.red,
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
                   const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -1174,15 +932,15 @@ class _ComplaintPageState extends State<ComplaintPage> {
                             return;
                           }
 
-                          if (complaintText.length < 20) {
+                          if (complaintText.length < 10) {
                             setDialogState(() => _showMinLengthError = true);
                             return;
                           }
 
-                          if (complaintText.length > 500) {
-                            setDialogState(() => _showMaxLengthError = true);
-                            return;
-                          }
+                          // if (complaintText.length > 500) {
+                          //   setDialogState(() => _showMaxLengthError = true);
+                          //   return;
+                          // }
 
                           // Get scholar provider
                           final scholarProvider = Provider.of<ScholarProvider>(
@@ -1198,12 +956,12 @@ class _ComplaintPageState extends State<ComplaintPage> {
                           print("📝 user_id from ScholarProvider: $userId");
 
                           // Fallback to storage if needed
-                          if (regId == null || regId.isEmpty) {
+                          if (regId.isEmpty) {
                             regId = await _storage.read(key: 'reg_id');
                             print("📝 reg_id from storage: $regId");
                           }
 
-                          if (userId == null || userId.isEmpty) {
+                          if (userId.isEmpty) {
                             userId = await _storage.read(key: 'user_id');
                             print("📝 user_id from storage: $userId");
                           }
@@ -1269,173 +1027,213 @@ class _ComplaintPageState extends State<ComplaintPage> {
   }
 
   void _showReplyModalDialog(Map<String, dynamic> complaint) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+  final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
-    // Format dates
-    String registeredDate = 'N/A';
-    if (complaint['complt_reg_dt'] != null) {
-      try {
-        final date = DateTime.parse(complaint['complt_reg_dt']);
-        registeredDate = DateFormat('dd MMM yyyy').format(date);
-      } catch (e) {
-        registeredDate = complaint['complt_reg_dt'].toString();
-      }
+  // Format dates
+  String registeredDate = 'N/A';
+  if (complaint['complt_reg_dt'] != null) {
+    try {
+      final date = DateTime.parse(complaint['complt_reg_dt']);
+      registeredDate = DateFormat('dd MMM yyyy').format(date);
+    } catch (e) {
+      registeredDate = complaint['complt_reg_dt'].toString();
     }
-
-    String repliedDate = 'Not replied yet';
-    if (complaint['reply_dt'] != null &&
-        complaint['reply_dt'].toString().isNotEmpty) {
-      try {
-        final date = DateTime.parse(complaint['reply_dt'].toString());
-        repliedDate = DateFormat('dd MMM yyyy').format(date);
-      } catch (e) {
-        repliedDate = complaint['reply_dt'].toString();
-      }
-    }
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.card(context),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      isScrollControlled: true,
-      builder: (context) => SingleChildScrollView(
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Text(
-                  'Response from Support',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.title(context),
-                  ),
-                ),
-              ),
-              Divider(color: AppColors.divider(context)),
-              const SizedBox(height: 8),
-              // Your Complaint Section
-              Text(
-                'Your Complaint:',
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textPrimary(context),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: isDarkMode
-                      ? Colors.grey.shade800
-                      : Colors.grey.shade100,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      complaint['complaint'] ?? '',
-                      style: TextStyle(color: AppColors.textPrimary(context)),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.calendar_today,
-                          size: 12,
-                          color: AppColors.textSecondary(context),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Registered: $registeredDate',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textSecondary(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              // Reply Section
-              Text(
-                'Reply:',
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textPrimary(context),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: isDarkMode
-                      ? Colors.green.shade900.withOpacity(0.3)
-                      : Colors.green.shade50,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      complaint['reply_content'] ?? 'No response yet',
-                      style: TextStyle(color: AppColors.textPrimary(context)),
-                    ),
-                    if (complaint['reply_content'] != null &&
-                        complaint['reply_content'].toString().isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.calendar_today,
-                              size: 12,
-                              color: AppColors.textSecondary(context),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Replied: $repliedDate',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: AppColors.textSecondary(context),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: const Text('Close'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
+  String repliedDate = 'Not replied yet';
+  if (complaint['reply_dt'] != null &&
+      complaint['reply_dt'].toString().isNotEmpty) {
+    try {
+      final date = DateTime.parse(complaint['reply_dt'].toString());
+      repliedDate = DateFormat('dd MMM yyyy').format(date);
+    } catch (e) {
+      repliedDate = complaint['reply_dt'].toString();
+    }
+  }
+
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: AppColors.card(context),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    isScrollControlled: true,
+    builder: (context) => Container(
+      padding: const EdgeInsets.all(20),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Text(
+              'Response from Support',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.title(context),
+              ),
+            ),
+          ),
+          Divider(color: AppColors.divider(context)),
+          const SizedBox(height: 8),
+          // Scrollable content
+          Flexible(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Your Complaint Section
+                  Text(
+                    'Your Complaint:',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textPrimary(context),
+                    ),
+                  ),
+    const SizedBox(width: 8),
+
+                   Row(
+  children: [
+    Expanded(
+      child: Text(
+        'Ticket ID: ${complaint['ticket_id']}',
+        style: TextStyle(
+          fontSize: 12,
+          color: AppColors.textSecondary(context),
+        ),
+        overflow: TextOverflow.ellipsis,
+      ),
+    ),
+    const SizedBox(width: 8),
+    Expanded(
+      child: Text(
+        'Registered on: ${complaint['complt_reg_dt'] != null ? DateFormat('dd MMM yyyy').format(DateTime.parse(complaint['complt_reg_dt'])) : 'N/A'}',
+        style: TextStyle(
+          fontSize: 12,
+          color: AppColors.textSecondary(context),
+        ),
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.end,
+      ),
+    ),
+  ],
+),
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: isDarkMode
+                          ? Colors.grey.shade800
+                          : Colors.grey.shade100,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          complaint['complaint'] ?? '',
+                          style: TextStyle(color: AppColors.textPrimary(context)),
+                        ),
+                        // const SizedBox(height: 8),
+                        // Row(
+                        //   children: [
+                        //     Icon(
+                        //       Icons.calendar_today,
+                        //       size: 12,
+                        //       color: AppColors.textSecondary(context),
+                        //     ),
+                        //     const SizedBox(width: 4),
+                        //     Text(
+                        //       'Registered: $registeredDate',
+                        //       style: TextStyle(
+                        //         fontSize: 11,
+                        //         color: AppColors.textSecondary(context),
+                        //       ),
+                        //     ),
+                        //   ],
+                        // ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // Reply Section
+                  Text(
+                    'Reply:',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textPrimary(context),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: isDarkMode
+                          ? Colors.green.shade900.withOpacity(0.3)
+                          : Colors.green.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          complaint['reply_content'] ?? 'No response yet',
+                          style: TextStyle(color: AppColors.textPrimary(context)),
+                        ),
+                        if (complaint['reply_content'] != null &&
+                            complaint['reply_content'].toString().isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.calendar_today,
+                                  size: 12,
+                                  color: AppColors.textSecondary(context),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Replied: $repliedDate',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
+            ),
+          ),
+          // Close button - Fixed at bottom
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => Navigator.pop(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: const Text('Close'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
   void _showRatingModalDialog(Map<String, dynamic> complaint) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
@@ -1590,73 +1388,107 @@ class _ComplaintPageState extends State<ComplaintPage> {
       ),
     );
   }
+void _showViewModalDialog(Map<String, dynamic> complaint) {
+  final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
-  void _showViewModalDialog(Map<String, dynamic> complaint) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.card(context),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: AppColors.card(context),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    isScrollControlled: true,
+    builder: (context) => Container(
+      padding: const EdgeInsets.all(20),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.8,
       ),
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Text(
-                'Complaint Details',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.title(context),
-                ),
-              ),
-            ),
-            Divider(color: AppColors.divider(context)),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                complaint['complaint'] ?? '',
-                style: TextStyle(color: AppColors.textPrimary(context)),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Registered on: ${complaint['complt_reg_dt'] != null ? DateFormat('dd MMM yyyy').format(DateTime.parse(complaint['complt_reg_dt'])) : 'N/A'}',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Text(
+              'Complaint Details',
               style: TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary(context),
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.title(context),
               ),
             ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+          ),
+          Divider(color: AppColors.divider(context)),
+          const SizedBox(height: 8),
+           Row(
+  children: [
+    Expanded(
+      child: Text(
+        'Ticket ID: ${complaint['ticket_id']}',
+        style: TextStyle(
+          fontSize: 12,
+          color: AppColors.textSecondary(context),
+        ),
+        overflow: TextOverflow.ellipsis,
+      ),
+    ),
+    const SizedBox(width: 8),
+    Expanded(
+      child: Text(
+        'Registered on: ${complaint['complt_reg_dt'] != null ? DateFormat('dd MMM yyyy').format(DateTime.parse(complaint['complt_reg_dt'])) : 'N/A'}',
+        style: TextStyle(
+          fontSize: 12,
+          color: AppColors.textSecondary(context),
+        ),
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.end,
+      ),
+    ),
+  ],
+),
+          const SizedBox(height: 8),
+
+          // Scrollable complaint text with max height
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.4,
+            ),
+            child: SingleChildScrollView(
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  complaint['complaint'] ?? '',
+                  style: TextStyle(
+                    color: AppColors.textPrimary(context),
                   ),
                 ),
-                child: const Text('Close'),
               ),
             ),
-          ],
-        ),
+          ),
+   
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => Navigator.pop(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: const Text('Close'),
+            ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   void _showDeleteConfirmDialog() {
     showDialog(

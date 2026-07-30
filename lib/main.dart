@@ -21,9 +21,11 @@ import 'package:seasense_scholar_app/features/scholar/data/datasources/work_prog
 import 'package:seasense_scholar_app/features/scholar/data/repositories/work_progress_repository.dart';
 import 'package:seasense_scholar_app/features/scholar/data/datasources/change_password_remote_datasource.dart';  // Add this
 import 'package:seasense_scholar_app/features/scholar/data/repositories/change_password_repository.dart';  // Add this
+import 'package:seasense_scholar_app/core/config/app_config.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppConfig.load();
   
   // Initialize API Client (no await needed since it's void)
   ApiClient().init();

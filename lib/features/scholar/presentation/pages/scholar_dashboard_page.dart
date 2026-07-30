@@ -93,8 +93,18 @@ class _DashboardPageState extends State<DashboardPage> {
 
   String _getMonthName(int month) {
     const months = [
-      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
     ];
     return months[month - 1];
   }
@@ -150,7 +160,6 @@ class _DashboardPageState extends State<DashboardPage> {
     return "";
   }
 
-  
   String _getLastPaymentDate() {
     final paymentProvider = Provider.of<PaymentProvider>(
       context,
@@ -215,9 +224,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
       print("Checking scholar status for ID: $idToUse");
 
-      final response = await _apiClient.get(
-        '/user/details/$idToUse',
-      );
+      final response = await _apiClient.get('/user/details/$idToUse');
 
       print("Scholar status response status code: ${response.statusCode}");
       print("Scholar status response data: ${response.data}");
@@ -232,8 +239,7 @@ class _DashboardPageState extends State<DashboardPage> {
           // Check different possible response structures
           if (data['data'] != null && data['data'] is Map) {
             scholarStatus = data['data']['scholar_status']?.toString();
-          }
-          else if (data['scholar_status'] != null) {
+          } else if (data['scholar_status'] != null) {
             scholarStatus = data['scholar_status']?.toString();
           }
           // Check in user object if present
@@ -265,203 +271,204 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
- Future<void> _showDeactivationDialog() async {
+  Future<void> _showDeactivationDialog() async {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    
+
     return showDialog(
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black.withOpacity(0.6),
       builder: (BuildContext context) {
         return WillPopScope(
-        onWillPop: () async {
-          // Prevent back button/gesture from closing the dialog
-          return false;
-        },
-        child: Dialog(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDarkMode
-                    ? [
-                        const Color(0xFF1E1E1E),
-                        const Color(0xFF2A2A2A),
-                      ]
-                    : [
-                        Colors.white,
-                        const Color(0xFFF8F9FA),
-                      ],
+          onWillPop: () async {
+            // Prevent back button/gesture from closing the dialog
+            return false;
+          },
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: isDarkMode
+                      ? [const Color(0xFF1E1E1E), const Color(0xFF2A2A2A)]
+                      : [Colors.white, const Color(0xFFF8F9FA)],
+                ),
+                borderRadius: BorderRadius.circular(30),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.3),
+                    blurRadius: 30,
+                    spreadRadius: 5,
+                    offset: const Offset(0, 15),
+                  ),
+                ],
               ),
-              borderRadius: BorderRadius.circular(30),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.3),
-                  blurRadius: 30,
-                  spreadRadius: 5,
-                  offset: const Offset(0, 15),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Animated Icon Section - RED THEME
-                Container(
-                  margin: const EdgeInsets.only(top: 30),
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFDC2626), Color(0xFFB91C1C)],
-                    ),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.red.withOpacity(0.4),
-                        blurRadius: 20,
-                        spreadRadius: 5,
-                        offset: const Offset(0, 5),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Animated Icon Section - RED THEME
+                  Container(
+                    margin: const EdgeInsets.only(top: 30),
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFDC2626), Color(0xFFB91C1C)],
                       ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.warning_amber_rounded,
-                    color: Colors.white,
-                    size: 50,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                
-                // Title
-                Text(
-                  'Account Deactivated',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: isDarkMode ? Colors.white : const Color(0xFFDC2626),
-                    letterSpacing: 0.5,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 12),
-                
-                // Red Divider
-                Container(
-                  width: 60,
-                  height: 3,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFDC2626), Color(0xFFB91C1C)],
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.red.withOpacity(0.4),
+                          blurRadius: 20,
+                          spreadRadius: 5,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
                     ),
-                    borderRadius: BorderRadius.circular(5),
+                    child: const Icon(
+                      Icons.warning_amber_rounded,
+                      color: Colors.white,
+                      size: 50,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 20),
-                
-                // Content
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(
-                    'Your account has been deactivated. Please contact support for more information.',
+                  const SizedBox(height: 24),
+
+                  // Title
+                  Text(
+                    'Account Deactivated',
                     style: TextStyle(
-                      fontSize: 14,
-                      height: 1.5,
-                      color: isDarkMode ? Colors.white70 : const Color(0xFF666666),
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: isDarkMode
+                          ? Colors.white
+                          : const Color(0xFFDC2626),
+                      letterSpacing: 0.5,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                ),
-                // const SizedBox(height: 24),
-                
-                // // Support Info Box
-                // Container(
-                //   margin: const EdgeInsets.symmetric(horizontal: 24),
-                //   padding: const EdgeInsets.all(16),
-                //   decoration: BoxDecoration(
-                //     gradient: LinearGradient(
-                //       begin: Alignment.topLeft,
-                //       end: Alignment.bottomRight,
-                //       colors: [
-                //         const Color(0xFFDC2626).withOpacity(0.1),
-                //         const Color(0xFFB91C1C).withOpacity(0.05),
-                //       ],
-                //     ),
-                //     borderRadius: BorderRadius.circular(15),
-                //     border: Border.all(
-                //       color: const Color(0xFFDC2626).withOpacity(0.3),
-                //       width: 1,
-                //     ),
-                //   ),
-                //   child: Row(
-                //     children: [
-                //       Container(
-                //         padding: const EdgeInsets.all(8),
-                //         decoration: BoxDecoration(
-                //           color: const Color(0xFFDC2626).withOpacity(0.15),
-                //           borderRadius: BorderRadius.circular(10),
-                //         ),
-                //         child: const Icon(
-                //           Icons.support_agent,
-                //           size: 18,
-                //           color: Color(0xFFDC2626),
-                //         ),
-                //       ),
-                //       const SizedBox(width: 12),
-                //       Expanded(
-                //         child: Text(
-                //           'Contact support: support@seasense.in',
-                //           style: TextStyle(
-                //             fontSize: 12,
-                //             fontWeight: FontWeight.w500,
-                //             color: isDarkMode ? Colors.white70 : const Color(0xFF444444),
-                //           ),
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ),
-                // const SizedBox(height: 30),
-                
-                // OK Button
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextButton(
-                          onPressed: () async {
-                            Navigator.pop(context);
-                            await _performLogout();
-                          },
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            backgroundColor: const Color(0xFFDC2626),
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(15),
+                  const SizedBox(height: 12),
+
+                  // Red Divider
+                  Container(
+                    width: 60,
+                    height: 3,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFDC2626), Color(0xFFB91C1C)],
+                      ),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Content
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Text(
+                      'Your account has been deactivated. Please contact support for more information.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.5,
+                        color: isDarkMode
+                            ? Colors.white70
+                            : const Color(0xFF666666),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  // const SizedBox(height: 24),
+
+                  // // Support Info Box
+                  // Container(
+                  //   margin: const EdgeInsets.symmetric(horizontal: 24),
+                  //   padding: const EdgeInsets.all(16),
+                  //   decoration: BoxDecoration(
+                  //     gradient: LinearGradient(
+                  //       begin: Alignment.topLeft,
+                  //       end: Alignment.bottomRight,
+                  //       colors: [
+                  //         const Color(0xFFDC2626).withOpacity(0.1),
+                  //         const Color(0xFFB91C1C).withOpacity(0.05),
+                  //       ],
+                  //     ),
+                  //     borderRadius: BorderRadius.circular(15),
+                  //     border: Border.all(
+                  //       color: const Color(0xFFDC2626).withOpacity(0.3),
+                  //       width: 1,
+                  //     ),
+                  //   ),
+                  //   child: Row(
+                  //     children: [
+                  //       Container(
+                  //         padding: const EdgeInsets.all(8),
+                  //         decoration: BoxDecoration(
+                  //           color: const Color(0xFFDC2626).withOpacity(0.15),
+                  //           borderRadius: BorderRadius.circular(10),
+                  //         ),
+                  //         child: const Icon(
+                  //           Icons.support_agent,
+                  //           size: 18,
+                  //           color: Color(0xFFDC2626),
+                  //         ),
+                  //       ),
+                  //       const SizedBox(width: 12),
+                  //       Expanded(
+                  //         child: Text(
+                  //           'Contact support: support@seasense.in',
+                  //           style: TextStyle(
+                  //             fontSize: 12,
+                  //             fontWeight: FontWeight.w500,
+                  //             color: isDarkMode ? Colors.white70 : const Color(0xFF444444),
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
+                  // const SizedBox(height: 30),
+
+                  // OK Button
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 20,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () async {
+                              Navigator.pop(context);
+                              await _performLogout();
+                            },
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              backgroundColor: const Color(0xFFDC2626),
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              elevation: 0,
                             ),
-                            elevation: 0,
-                          ),
-                          child: const Text(
-                            'OK',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1,
+                            child: const Text(
+                              'OK',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        )
         );
       },
     );
@@ -494,7 +501,6 @@ class _DashboardPageState extends State<DashboardPage> {
       if (context.mounted && Navigator.canPop(context)) {
         Navigator.pop(context);
       }
-
     } catch (e) {
       print('Logout error: $e');
       if (dialogContext != null && Navigator.canPop(dialogContext!)) {
@@ -512,173 +518,180 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
- @override
-Widget build(BuildContext context) {
-  // Add this line to fix status bar color
-  SystemChrome.setSystemUIOverlayStyle(
-    SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Theme.of(context).brightness == Brightness.dark 
-          ? Brightness.light 
-          : Brightness.dark,
-      statusBarBrightness: Theme.of(context).brightness == Brightness.dark 
-          ? Brightness.dark 
-          : Brightness.light,
-    ),
-  );
+  @override
+  Widget build(BuildContext context) {
+    // Add this line to fix status bar color
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Theme.of(context).brightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+        statusBarBrightness: Theme.of(context).brightness == Brightness.dark
+            ? Brightness.dark
+            : Brightness.light,
+      ),
+    );
 
-  final authProvider = Provider.of<AuthProvider>(context);
-  final paymentProvider = Provider.of<PaymentProvider>(context);
-  final complaintProvider = Provider.of<ComplaintProvider>(context);
-  final scholarProvider = Provider.of<ScholarProvider>(context);
+    final authProvider = Provider.of<AuthProvider>(context);
+    final paymentProvider = Provider.of<PaymentProvider>(context);
+    final complaintProvider = Provider.of<ComplaintProvider>(context);
+    final scholarProvider = Provider.of<ScholarProvider>(context);
 
-  final pendingComplaints = complaintProvider.pendingCount;
-  final resolvedComplaints = complaintProvider.resolvedCount;
-  final totalPaid = _getTotalPaid();
-  final balanceAmount = _getBalanceAmount();
-  final lastComplaintDate = _getLastComplaintDate();
-  final lastPaymentDate = _getLastPaymentDate();
+    final pendingComplaints = complaintProvider.pendingCount;
+    final resolvedComplaints = complaintProvider.resolvedCount;
+    final totalPaid = _getTotalPaid();
+    final balanceAmount = _getBalanceAmount();
+    final lastComplaintDate = _getLastComplaintDate();
+    final lastPaymentDate = _getLastPaymentDate();
 
-  // Get last complaint text
-  String lastComplaintText = "No complaints yet";
-  if (complaintProvider.complaints.isNotEmpty) {
-    final complaint = complaintProvider.complaints.first;
-    lastComplaintText = complaint['complaint'] ?? '';
-    if (lastComplaintText.length > 50) {
-      lastComplaintText = '${lastComplaintText.substring(0, 25)}...';
+    // Get last complaint text
+    String lastComplaintText = "No complaints yet";
+    if (complaintProvider.complaints.isNotEmpty) {
+      final complaint = complaintProvider.complaints.first;
+      lastComplaintText = complaint['complaint'] ?? '';
+      if (lastComplaintText.length > 50) {
+        lastComplaintText = '${lastComplaintText.substring(0, 25)}...';
+      }
     }
-  }
 
-  
+    // Get last payment text
+    String lastPaymentText = "No payments yet";
+    if (paymentProvider.payments.isNotEmpty) {
+      final payment = paymentProvider.payments.first;
+      final amount = _toDouble(payment['pay_received']);
+      // final paymentMode = payment['bank']?['bank_nm'] ?? 'Payment';
+      lastPaymentText = "₹${NumberFormat('#,##0').format(amount)}";
+      // lastPaymentText = "₹${NumberFormat('#,##0').format(amount)} - $paymentMode";
+    }
 
-  // Get last payment text
-  String lastPaymentText = "No payments yet";
-  if (paymentProvider.payments.isNotEmpty) {
-    final payment = paymentProvider.payments.first;
-    final amount = _toDouble(payment['pay_received']);
-    final paymentMode = payment['bank']?['bank_nm'] ?? 'Payment';
-    lastPaymentText = "₹${NumberFormat('#,##0').format(amount)} - $paymentMode";
-  }
+    final scholarName = scholarProvider.name.isNotEmpty
+        ? scholarProvider.name
+        : widget.userId;
+    final scholarId = scholarProvider.scholarId.isNotEmpty
+        ? scholarProvider.scholarId
+        : widget.userId;
+    final companyName = scholarProvider.companyName.isNotEmpty
+        ? scholarProvider.companyName
+        : "Sea Sense Interdisciplinary Research and IT Solution (OPC) Pvt. Ltd.";
 
-  final scholarName = scholarProvider.name.isNotEmpty
-      ? scholarProvider.name
-      : widget.userId;
-  final scholarId = scholarProvider.scholarId.isNotEmpty
-      ? scholarProvider.scholarId
-      : widget.userId;
-  final companyName = scholarProvider.companyName.isNotEmpty
-      ? scholarProvider.companyName
-      : "Sea Sense Interdisciplinary Research and IT Solution (OPC) Pvt. Ltd.";
-
-  return PopScope(
-  canPop: true, // Allow back navigation
-  onPopInvoked: (didPop) {
-    // Don't do anything here - let normal back navigation happen
-    // This empty callback prevents any custom behavior
-  },
-  child: Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: AppColors.background(context),
-      drawer: SidebarPage(userId: widget.userId),
-      drawerEnableOpenDragGesture: false, // Disable swipe gesture
-      body: Column(
-        children: [
-          _buildHeader(companyName, scholarProvider),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: RefreshIndicator(
-                onRefresh: _loadDashboardData,
-                child: _isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : ListView(
-                        children: [
-                          _buildWelcomeChip(context, scholarName, scholarId),
-                          const SizedBox(height: 15),
-                          Text(
-                            "Overview",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.title(context),
+    return PopScope(
+      canPop: true, // Allow back navigation
+      onPopInvoked: (didPop) {
+        // Don't do anything here - let normal back navigation happen
+        // This empty callback prevents any custom behavior
+      },
+      child: Scaffold(
+        key: _scaffoldKey,
+        backgroundColor: AppColors.background(context),
+        drawer: SidebarPage(userId: widget.userId),
+        drawerEnableOpenDragGesture: false, // Disable swipe gesture
+        body: Column(
+          children: [
+            _buildHeader(companyName, scholarProvider),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: RefreshIndicator(
+                  onRefresh: _loadDashboardData,
+                  child: _isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : ListView(
+                          children: [
+                            _buildWelcomeChip(context, scholarName, scholarId),
+                            const SizedBox(height: 15),
+                            Text(
+                              "Overview",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.title(context),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 15),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: PremiumDashboardStatCard(
-                                  title: "Pending Complaints",
-                                  value: pendingComplaints.toString(),
-                                  icon: Icons.pending_actions,
-                                  accentColor: const Color(0xFFE57373),
-                                  subtitle: pendingComplaints > 0
-                                      ? "${pendingComplaints} pending"
-                                      : "No pending complaints",
+                            const SizedBox(height: 15),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: PremiumDashboardStatCard(
+                                    title: "Pending Complaints",
+                                    value: pendingComplaints == 0
+                                        ? "Not updated"
+                                        : pendingComplaints.toString(),
+                                    icon: Icons.pending_actions,
+                                    accentColor: const Color(0xFFE57373),
+                                    subtitle: pendingComplaints > 0
+                                        ? "${pendingComplaints} pending"
+                                        : "No pending complaints",
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: PremiumDashboardStatCard(
-                                  title: "Resolved Complaints",
-                                  value: resolvedComplaints.toString(),
-                                  icon: Icons.check_circle,
-                                  accentColor: const Color(0xFF4CAF50),
-                                  subtitle: resolvedComplaints > 0
-                                      ? "${resolvedComplaints} resolved"
-                                      : "No resolved complaints",
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: PremiumDashboardStatCard(
+                                    title: "Resolved Complaints",
+                                    // value: resolvedComplaints.toString(),
+                                    value: resolvedComplaints == 0
+                                        ? "Not updated"
+                                        : resolvedComplaints.toString(),
+                                    icon: Icons.check_circle,
+                                    accentColor: const Color(0xFF4CAF50),
+                                    subtitle: resolvedComplaints > 0
+                                        ? "${resolvedComplaints} resolved"
+                                        : "No resolved complaints",
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: PremiumDashboardStatCard(
-                                  title: "Balance Amount",
-                                  value: "₹ ${NumberFormat('#,##0').format(balanceAmount)}",
-                                  icon: Icons.account_balance,
-                                  accentColor: const Color(0xFFFF9800),
-                                  subtitle: balanceAmount > 0
-                                      ? "Amount due"
-                                      : "No balance due",
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: PremiumDashboardStatCard(
+                                    title: "Balance Amount",
+                                    value: balanceAmount > 0
+                                        ? "₹ ${NumberFormat('#,##0').format(balanceAmount)}"
+                                        : "Amount paid",
+                                    icon: Icons.account_balance,
+                                    accentColor: const Color(0xFFFF9800),
+                                    subtitle: balanceAmount > 0
+                                        ? "Amount due"
+                                        : "No balance due",
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: PremiumDashboardStatCard(
-                                  title: "Total Paid",
-                                  value: "₹ ${NumberFormat('#,##0').format(totalPaid)}",
-                                  icon: Icons.account_balance_wallet,
-                                  accentColor: const Color(0xFF3F51B5),
-                                  subtitle: totalPaid > 0
-                                      ? "Total amount paid"
-                                      : "No payments made",
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: PremiumDashboardStatCard(
+                                    title: "Total Paid",
+                                    value:
+                                        "₹ ${NumberFormat('#,##0').format(totalPaid)}",
+                                    icon: Icons.account_balance_wallet,
+                                    accentColor: const Color(0xFF3F51B5),
+                                    subtitle: totalPaid > 0
+                                        ? "Total amount paid"
+                                        : "No payments made",
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 25),
-                          _buildWorkProgressCard(context),
-                          const SizedBox(height: 25),
-                          _buildRecentActivity(
-                            context,
-                            lastComplaintText,
-                            lastComplaintDate,
-                            lastPaymentText,
-                            lastPaymentDate,
-                          ),
-                        ],
-                      ),
+                              ],
+                            ),
+                            const SizedBox(height: 25),
+                            _buildWorkProgressCard(context),
+                            const SizedBox(height: 25),
+                            _buildRecentActivity(
+                              context,
+                              lastComplaintText,
+                              lastComplaintDate,
+                              lastPaymentText,
+                              lastPaymentDate,
+                            ),
+                          ],
+                        ),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildHeader(String companyName, ScholarProvider scholarProvider) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
@@ -787,7 +800,10 @@ Widget build(BuildContext context) {
                           height: 30,
                         ),
                       )
-                    : Image.asset("assets/images/seasense-logo.png", height: 30),
+                    : Image.asset(
+                        "assets/images/seasense-logo.png",
+                        height: 30,
+                      ),
                 const SizedBox(height: 20),
                 Text(
                   companyName,
@@ -809,7 +825,11 @@ Widget build(BuildContext context) {
     );
   }
 
-  Widget _buildWelcomeChip(BuildContext context, String scholarName, String scholarId) {
+  Widget _buildWelcomeChip(
+    BuildContext context,
+    String scholarName,
+    String scholarId,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
@@ -867,250 +887,258 @@ Widget build(BuildContext context) {
     );
   }
 
- Widget _buildWorkProgressCard(BuildContext context) {
-  final workProgressProvider = Provider.of<WorkProgressProvider>(context);
-  final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+  Widget _buildWorkProgressCard(BuildContext context) {
+    final workProgressProvider = Provider.of<WorkProgressProvider>(context);
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
-  // Don't show anything while loading initially
-  if (workProgressProvider.isLoading) {
-    return const SizedBox.shrink(); // Hide loading indicator, or keep it if you prefer
-    // If you want to show loading indicator, use this instead:
-    // return Container(
-    //   padding: const EdgeInsets.all(22),
-    //   decoration: BoxDecoration(
-    //     borderRadius: BorderRadius.circular(26),
-    //     color: AppColors.card(context),
-    //     boxShadow: [
-    //       BoxShadow(
-    //         color: AppColors.cardShadow(context),
-    //         blurRadius: 25,
-    //         offset: const Offset(0, 12),
-    //       ),
-    //     ],
-    //   ),
-    //   child: const Center(child: CircularProgressIndicator()),
-    // );
-  }
+    // Don't show anything while loading initially
+    if (workProgressProvider.isLoading) {
+      return const SizedBox.shrink(); // Hide loading indicator, or keep it if you prefer
+      // If you want to show loading indicator, use this instead:
+      // return Container(
+      //   padding: const EdgeInsets.all(22),
+      //   decoration: BoxDecoration(
+      //     borderRadius: BorderRadius.circular(26),
+      //     color: AppColors.card(context),
+      //     boxShadow: [
+      //       BoxShadow(
+      //         color: AppColors.cardShadow(context),
+      //         blurRadius: 25,
+      //         offset: const Offset(0, 12),
+      //       ),
+      //     ],
+      //   ),
+      //   child: const Center(child: CircularProgressIndicator()),
+      // );
+    }
 
-  // Check if there's actual data
-  final hasValidData = workProgressProvider.workProgress != null && 
-      (workProgressProvider.progressPercentage > 0 || 
-       workProgressProvider.latestNote.isNotEmpty);
+    // Check if there's actual data
+    final hasValidData =
+        workProgressProvider.workProgress != null &&
+        (workProgressProvider.progressPercentage > 0 ||
+            workProgressProvider.latestNote.isNotEmpty);
 
-  // If no valid data, don't show the card
-  if (!hasValidData) {
-    return const SizedBox.shrink();
-  }
+    // If no valid data, don't show the card
+    if (!hasValidData) {
+      return const SizedBox.shrink();
+    }
 
-  // If there's an error but we still have some data, show it with warning
-  if (workProgressProvider.error != null && hasValidData) {
-    // Still show data but with a small warning indicator? Or just show data
-    // For now, we'll show the data anyway
-  }
+    // If there's an error but we still have some data, show it with warning
+    if (workProgressProvider.error != null && hasValidData) {
+      // Still show data but with a small warning indicator? Or just show data
+      // For now, we'll show the data anyway
+    }
 
-  final progressPercentage = workProgressProvider.progressPercentage.toDouble();
-  final latestNote = workProgressProvider.latestNote;
-  final lastUpdateDate = workProgressProvider.lastUpdateDate;
+    final progressPercentage = workProgressProvider.progressPercentage
+        .toDouble();
+    final latestNote = workProgressProvider.latestNote;
+    final lastUpdateDate = workProgressProvider.lastUpdateDate;
 
-  return Container(
-    padding: const EdgeInsets.all(22),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(26),
-      color: AppColors.card(context),
-      boxShadow: [
-        BoxShadow(
-          color: AppColors.cardShadow(context),
-          blurRadius: 25,
-          offset: const Offset(0, 12),
-        ),
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.iconColors(context).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.work_outline,
-                    color: AppColors.iconColors(context),
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  "Work Progress",
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.3,
-                    color: AppColors.title(context),
-                  ),
-                ),
-              ],
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
-                ),
-                borderRadius: BorderRadius.circular(30),
-              ),
-              child: Text(
-                "${progressPercentage.toInt()}%",
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 26),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(30),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: progressPercentage / 100),
-            duration: const Duration(seconds: 2),
-            curve: Curves.easeOutCubic,
-            builder: (context, value, _) {
-              return Stack(
-                children: [
-                  Container(
-                    height: 14,
-                    color: isDarkMode ? Colors.grey.shade800 : Colors.grey.shade200,
-                  ),
-                  FractionallySizedBox(
-                    widthFactor: value,
-                    child: Container(
-                      height: 14,
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            AppColors.gradientStart,
-                            AppColors.gradientEnd,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        color: AppColors.card(context),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.cardShadow(context),
+            blurRadius: 25,
+            offset: const Offset(0, 12),
           ),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Icon(
-              progressPercentage >= 100
-                  ? Icons.check_circle
-                  : progressPercentage >= 70
-                  ? Icons.auto_awesome
-                  : Icons.timeline,
-              size: 16,
-              color: progressPercentage >= 100
-                  ? Colors.green
-                  : progressPercentage >= 70
-                  ? Colors.orange
-                  : AppColors.textSecondary(context),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                progressPercentage >= 100
-                    ? "Project completed successfully!"
-                    : progressPercentage >= 70
-                    ? "Almost there! Great progress made."
-                    : "Work in progress - Stay on track!",
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary(context),
-                  fontSize: 13,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: isDarkMode
-                ? Colors.grey.shade800.withOpacity(0.3)
-                : Colors.grey.shade100,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isDarkMode ? Colors.grey.shade700 : Colors.grey.shade300,
-              width: 1,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
                 children: [
-                  Icon(
-                    Icons.note_alt,
-                    size: 18,
-                    color: AppColors.iconColors(context),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.iconColors(context).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.work_outline,
+                      color: AppColors.iconColors(context),
+                      size: 20,
+                    ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 12),
                   Text(
-                    "Latest Update",
+                    "Work Progress",
                     style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.3,
                       color: AppColors.title(context),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                latestNote.isNotEmpty ? latestNote : "No updates available",
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary(context),
-                  height: 1.4,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 7,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Icon(
-                    Icons.calendar_today,
-                    size: 12,
-                    color: AppColors.textSecondary(context),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppColors.gradientStart, AppColors.gradientEnd],
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    lastUpdateDate.isNotEmpty
-                        ? "Last updated: ${_formatDate(lastUpdateDate)}"
-                        : "No date available",
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary(context),
-                    ),
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                child: Text(
+                  "${progressPercentage.toInt()}%",
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
                   ),
-                ],
+                ),
               ),
             ],
           ),
-        ),
-      ],
-    ),
-  );
-}
+          const SizedBox(height: 26),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(30),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: progressPercentage / 100),
+              duration: const Duration(seconds: 2),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, _) {
+                return Stack(
+                  children: [
+                    Container(
+                      height: 14,
+                      color: isDarkMode
+                          ? Colors.grey.shade800
+                          : Colors.grey.shade200,
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: value,
+                      child: Container(
+                        height: 14,
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              AppColors.gradientStart,
+                              AppColors.gradientEnd,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Icon(
+                progressPercentage >= 100
+                    ? Icons.check_circle
+                    : progressPercentage >= 70
+                    ? Icons.auto_awesome
+                    : Icons.timeline,
+                size: 16,
+                color: progressPercentage >= 100
+                    ? Colors.green
+                    : progressPercentage >= 70
+                    ? Colors.orange
+                    : AppColors.textSecondary(context),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  progressPercentage >= 100
+                      ? "Project completed successfully!"
+                      : progressPercentage >= 70
+                      ? "Almost there! Great progress made."
+                      : "Work in progress - Stay on track!",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textSecondary(context),
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: isDarkMode
+                  ? Colors.grey.shade800.withOpacity(0.3)
+                  : Colors.grey.shade100,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isDarkMode ? Colors.grey.shade700 : Colors.grey.shade300,
+                width: 1,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.note_alt,
+                      size: 18,
+                      color: AppColors.iconColors(context),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "Latest Update",
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.title(context),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  latestNote.isNotEmpty ? latestNote : "No updates available",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary(context),
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.calendar_today,
+                      size: 12,
+                      color: AppColors.textSecondary(context),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      lastUpdateDate.isNotEmpty
+                          ? "Last updated: ${_formatDate(lastUpdateDate)}"
+                          : "No date available",
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildRecentActivity(
     BuildContext context,
     String lastComplaintText,
@@ -1118,22 +1146,29 @@ Widget build(BuildContext context) {
     String lastPaymentText,
     String lastPaymentDate,
   ) {
+    // Check if there are complaints
+    bool hasComplaints =
+        lastComplaintText.isNotEmpty && lastComplaintDate.isNotEmpty;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle(context, "Recent Activity", Icons.history_rounded),
         const SizedBox(height: 16),
+        // Only show complaint tile if it exists
+        if (hasComplaints)
+          _buildActivityTile(
+            context,
+            "Last Complaint",
+            lastComplaintText,
+            lastComplaintDate.isNotEmpty ? lastComplaintDate : "",
+            Icons.description_rounded,
+            const Color(0xFF4CAF50),
+          ),
+        // Always show payment tile
         _buildActivityTile(
           context,
-          "Last Complaint",
-          lastComplaintText,
-          lastComplaintDate.isNotEmpty ? lastComplaintDate : "",
-          Icons.description_rounded,
-          const Color(0xFF4CAF50),
-        ),
-        _buildActivityTile(
-          context,
-          "Last Payment",
+          "Recent Payment",
           lastPaymentText,
           lastPaymentDate.isNotEmpty ? lastPaymentDate : "",
           Icons.payment_rounded,
@@ -1264,7 +1299,6 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
@@ -1404,8 +1438,6 @@ class _PremiumDashboardStatCardState extends State<PremiumDashboardStatCard>
 
   @override
   Widget build(BuildContext context) {
-
-    
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     final cardColor = isDarkMode ? Colors.grey[900] : Colors.white;
@@ -1525,7 +1557,7 @@ class _PremiumDashboardStatCardState extends State<PremiumDashboardStatCard>
                         Text(
                           widget.value,
                           style: TextStyle(
-                            fontSize: 24,
+                            fontSize: 17,
                             fontWeight: FontWeight.bold,
                             color: isDarkMode ? Colors.white : Colors.black87,
                             letterSpacing: -0.5,

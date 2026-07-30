@@ -19,58 +19,59 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController userIdController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
-Future<void> _handleLogin() async {
-  if (userIdController.text.isEmpty || passwordController.text.isEmpty) {
-    _showMessage("Please enter User ID and Password", isError: true);
-    return;
+  Future<void> _handleLogin() async {
+    if (userIdController.text.isEmpty || passwordController.text.isEmpty) {
+      _showMessage("Please enter User ID and Password", isError: true);
+      return;
+    }
+
+    // Get auth provider
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+    // Call login through provider
+    final success = await authProvider.login(
+      userIdController.text.trim(),
+      passwordController.text,
+      rememberMe: _rememberMe,
+    );
+
+    if (success && mounted) {
+      // DON'T navigate manually - let AuthWrapper handle it
+      // Just show success and the wrapper will automatically show dashboard
+      _showMessage("Login successful!", isError: false);
+      // No navigation here!
+    } else if (mounted) {
+      // Show error message
+      _showMessage(
+        authProvider.errorMessage ?? "Invalid User ID or Password",
+        isError: true,
+      );
+    }
   }
 
-  // Get auth provider
-  final authProvider = Provider.of<AuthProvider>(context, listen: false);
-
-  // Call login through provider
-  final success = await authProvider.login(
-    userIdController.text.trim(),
-    passwordController.text,
-    rememberMe: _rememberMe,
-  );
-
-  if (success && mounted) {
-    // DON'T navigate manually - let AuthWrapper handle it
-    // Just show success and the wrapper will automatically show dashboard
-    _showMessage("Login successful!", isError: false);
-    // No navigation here!
-  } else if (mounted) {
-    // Show error message
-    _showMessage(
-      authProvider.errorMessage ?? "Invalid User ID or Password",
-      isError: true,
+  void _showMessage(String message, {bool isError = true}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red : Colors.green,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        duration: Duration(seconds: isError ? 3 : 2),
+      ),
     );
   }
-}
-
-void _showMessage(String message, {bool isError = true}) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(message),
-      backgroundColor: isError ? Colors.red : Colors.green,
-      behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      duration: Duration(seconds: isError ? 3 : 2),
-    ),
-  );
-}
 
   @override
   Widget build(BuildContext context) {
-      // Set status bar style to dark icons for light background
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark, // Dark icons for light background
-      statusBarBrightness: Brightness.light,
-    ),
-  );
+    // Set status bar style to dark icons for light background
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness:
+            Brightness.dark, // Dark icons for light background
+        statusBarBrightness: Brightness.light,
+      ),
+    );
     final double statusBarHeight = MediaQuery.of(context).padding.top;
 
     // Listen to auth provider for loading state
@@ -119,6 +120,14 @@ void _showMessage(String message, {bool isError = true}) {
                           ),
                         ],
                       ),
+                    ),
+
+                    // Add login_image3 here - outside ClipPath but above everything
+                    Image.asset(
+                      "assets/images/bg-img2.jpg", // Use .png if it has transparency
+                      height: 280,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
                     ),
                   ],
                 ),
@@ -205,7 +214,6 @@ void _showMessage(String message, {bool isError = true}) {
                             //   "Remember Me",
                             //   style: TextStyle(color: Colors.white),
                             // ),
-
                             const Spacer(),
 
                             TextButton(
@@ -245,91 +253,91 @@ void _showMessage(String message, {bool isError = true}) {
     );
   }
 
-Widget _loginButton(bool isLoading) {
-  return AnimatedScale(
-    scale: isLoading ? 0.98 : 1,
-    duration: const Duration(milliseconds: 150),
-    child: AnimatedOpacity(
-      duration: const Duration(milliseconds: 250),
-      opacity: isLoading ? 0.85 : 1,
-      child: Container(
-        width: double.infinity,
-        height: 60,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(40),
-          gradient: LinearGradient(
-            colors: [
-              AppColors.primary,      // Color(0xFF2A3B7C)
-              AppColors.secondary,    // Color(0xFF4A6CB0)
-              AppColors.primary.withOpacity(0.8),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          border: Border.all(
-            color: Colors.white.withOpacity(0.3),  // Subtle white border
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withOpacity(0.45),
-              blurRadius: 25,
-              spreadRadius: 2,
-              offset: const Offset(0, 12),
+  Widget _loginButton(bool isLoading) {
+    return AnimatedScale(
+      scale: isLoading ? 0.98 : 1,
+      duration: const Duration(milliseconds: 150),
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 250),
+        opacity: isLoading ? 0.85 : 1,
+        child: Container(
+          width: double.infinity,
+          height: 60,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(40),
+            gradient: LinearGradient(
+              colors: [
+                AppColors.primary, // Color(0xFF2A3B7C)
+                AppColors.secondary, // Color(0xFF4A6CB0)
+                AppColors.primary.withOpacity(0.8),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
-            BoxShadow(
-              color: AppColors.secondary.withOpacity(0.35),
-              blurRadius: 35,
-              spreadRadius: 4,
+            border: Border.all(
+              color: Colors.white.withOpacity(0.3), // Subtle white border
+              width: 1.5,
             ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(40),
-          child: ElevatedButton(
-            onPressed: isLoading ? null : _handleLogin,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              shadowColor: Colors.transparent,
-              disabledBackgroundColor: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(40),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withOpacity(0.45),
+                blurRadius: 25,
+                spreadRadius: 2,
+                offset: const Offset(0, 12),
               ),
-            ),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: isLoading
-                  ? const SizedBox(
-                      key: ValueKey("loader"),
-                      height: 24,
-                      width: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          Colors.white,
+              BoxShadow(
+                color: AppColors.secondary.withOpacity(0.35),
+                blurRadius: 35,
+                spreadRadius: 4,
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(40),
+            child: ElevatedButton(
+              onPressed: isLoading ? null : _handleLogin,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                disabledBackgroundColor: Colors.transparent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(40),
+                ),
+              ),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: isLoading
+                    ? const SizedBox(
+                        key: ValueKey("loader"),
+                        height: 24,
+                        width: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
+                        ),
+                      )
+                    : const Text(
+                        "LOGIN",
+                        key: ValueKey("text"),
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.5,
+                          color: Colors.white,
                         ),
                       ),
-                    )
-                  : const Text(
-                      "LOGIN",
-                      key: ValueKey("text"),
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.5,
-                        color: Colors.white,
-                      ),
-                    ),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }
 
-// Keep your existing custom painter classes
+// Keep your existing custom painter classes (unchanged)
 class TopCurveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
@@ -396,11 +404,12 @@ Widget _buildTextField({
         ),
         prefixIcon: Container(
           margin: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: Colors.white.withOpacity(0.15),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, color: Colors.white, size: 22),
+          child: Icon(icon, color: Colors.white, size: 20),
         ),
         suffixIcon: suffix,
         filled: true,

@@ -708,7 +708,7 @@ class _ProfilePageState extends State<ProfilePage>
                                             ),
                                             const SizedBox(width: 6),
                                             Text(
-                                              "Joined: ${scholarProvider.formattedRegDate}",
+                                              "D.O.Reg: ${scholarProvider.formattedRegDate}",
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 color: Colors.white,
@@ -757,6 +757,13 @@ class _ProfilePageState extends State<ProfilePage>
                                       _buildSecondaryEmailsCard(
                                         context,
                                         scholarProvider.secondaryEmails,
+                                      ),
+
+                                    // Secondary Emails Card
+                                    if (scholarProvider.hasSecondaryContacts)
+                                      _buildSecondaryContactsCard(
+                                        context,
+                                        scholarProvider.secondaryContacts,
                                       ),
                                     const SizedBox(height: 5),
                                     _sectionTitle(
@@ -938,22 +945,22 @@ class _ProfilePageState extends State<ProfilePage>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Text(
-                  workProgressProvider.latestNote != null &&
-                          workProgressProvider.latestNote
-                              .toString()
-                              .trim()
-                              .isNotEmpty
-                      ? "Notes: ${workProgressProvider.latestNote}"
-                      : "",
-                  style: TextStyle(
-                    color: AppColors.white70(context),
-                    fontSize: 13,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              // Expanded(
+              //   child: Text(
+              //     workProgressProvider.latestNote != null &&
+              //             workProgressProvider.latestNote
+              //                 .toString()
+              //                 .trim()
+              //                 .isNotEmpty
+              //         ? "Notes: ${workProgressProvider.latestNote}"
+              //         : "",
+              //     style: TextStyle(
+              //       color: AppColors.white70(context),
+              //       fontSize: 13,
+              //     ),
+              //     overflow: TextOverflow.ellipsis,
+              //   ),
+              // ),
               const SizedBox(width: 8),
               Text(
                 _formatDate(workProgressProvider.lastUpdateDate),
@@ -1159,6 +1166,170 @@ class _ProfilePageState extends State<ProfilePage>
       ),
     );
   }
+  Widget _buildSecondaryContactsCard(
+    BuildContext context,
+    List<String> secondaryContacts,
+  ) {
+    if (secondaryContacts.isEmpty) return const SizedBox.shrink();
+
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.card(context),
+        borderRadius: BorderRadius.circular(25),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.cardShadow(context),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.iconColors(context).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.mobile_friendly,
+                  size: 18,
+                  color: AppColors.iconColors(context),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                "Secondary Contacts ",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.title(context),
+                  letterSpacing: 0.3,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Email List - Each email in its own row
+          ...secondaryContacts.asMap().entries.map((entry) {
+            final index = entry.key;
+            final email = entry.value;
+            final isLast = index == secondaryContacts.length - 1;
+
+            return Column(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Bullet point or numbered indicator
+                    Container(
+                      margin: const EdgeInsets.only(top: 0, right: 12),
+                      child: CircleAvatar(
+                        radius: 10,
+                        backgroundColor: AppColors.gradientStart.withOpacity(
+                          0.2,
+                        ),
+                        child: Text(
+                          "${index + 1}",
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.gradientStart,
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Email with copy icon
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              email,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColors.title(context),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          // IconButton(
+                          //   icon: Icon(
+                          //     Icons.copy,
+                          //     size: 18,
+                          //     color: AppColors.iconColors(context),
+                          //   ),
+                          //   onPressed: () {
+                          //     // Copy email to clipboard
+                          //     _copyToClipboard(email);
+                          //   },
+                          //   tooltip: 'Copy email',
+                          // ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (!isLast)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 30, top: 8, bottom: 8),
+                    child: Divider(
+                      height: 1,
+                      color: isDarkMode
+                          ? Colors.grey.shade700
+                          : Colors.grey.shade300,
+                    ),
+                  ),
+              ],
+            );
+          }).toList(),
+
+          // Info note
+          // const SizedBox(height: 12),
+          // Container(
+          //   padding: const EdgeInsets.all(12),
+          //   decoration: BoxDecoration(
+          //     color: AppColors.iconColors(context).withOpacity(0.05),
+          //     borderRadius: BorderRadius.circular(12),
+          //     border: Border.all(
+          //       color: AppColors.iconColors(context).withOpacity(0.1),
+          //     ),
+          //   ),
+          //   child: Row(
+          //     children: [
+          //       Icon(
+          //         Icons.info_outline,
+          //         size: 16,
+          //         color: AppColors.iconColors(context),
+          //       ),
+          //       const SizedBox(width: 8),
+          //       Expanded(
+          //         child: Text(
+          //           "These are your registered secondary email addresses",
+          //           style: TextStyle(
+          //             fontSize: 12,
+          //             color: AppColors.textSecondary(context),
+          //           ),
+          //         ),
+          //       ),
+          //     ],
+          //   ),
+          // ),
+        ],
+      ),
+    );
+  }
 
   // Add this helper method to copy text to clipboard
   void _copyToClipboard(String text) {
@@ -1181,7 +1352,7 @@ class _ProfilePageState extends State<ProfilePage>
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.card(context),
         borderRadius: BorderRadius.circular(25),
@@ -1247,7 +1418,7 @@ class _ProfilePageState extends State<ProfilePage>
     required String value,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -1279,7 +1450,7 @@ class _ProfilePageState extends State<ProfilePage>
           Text(
             value.isNotEmpty ? value : "Not Available",
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
               color: AppColors.title(context),
             ),

@@ -9,7 +9,6 @@ import 'package:seasense_scholar_app/core/theme/app_colors.dart';
 import 'package:seasense_scholar_app/providers/scholar_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:seasense_scholar_app/core/network/api_client.dart';
-import 'package:seasense_scholar_app/core/network/api_endpoints.dart';
 
 class SidebarPage extends StatefulWidget {
   final String userId;
